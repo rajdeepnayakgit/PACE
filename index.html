@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>PACE | Sneakers for running, training and everyday wear</title>
+  <meta name="description" content="Explore PACE sneakers and see the sales behind the store. A shopping and analytics demo by Rajdeep Nayak.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="shop.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap top">
+      <a class="logo" href="#home" aria-label="Pace home">
+        <svg viewBox="0 0 169 36" fill="currentColor" aria-hidden="true">
+          <path fill="#fe4d13" d="M0 33 14 3h6L6 33zm10 0L24 3h9L19 33z"/>
+          <g transform="translate(38 3) skewX(-16)" fill-rule="evenodd">
+            <path d="M0 0h20q12 0 12 10.5T20 21H10v9H0zm10 7v7h8q4 0 4-3.5T18 7z"/>
+            <path d="M26 30 40 0h13l10 30H52l-1.4-5H39.2L37 30zm16-12h7l-2.4-9z"/>
+            <path d="M98 12H87.5Q87 6.5 81 6.5 73.4 6.5 73.4 15T81 23.5Q87 23.5 88 18H98Q96.5 31 81 31 63 31 63 15T81-1Q97-1 98 12Z"/>
+            <path d="M101 0h29v7h-19v4.5h17v6.7h-17V23h19v7h-29z"/>
+          </g>
+        </svg>
+      </a>
+      <nav aria-label="Main">
+        <a href="#shop" data-nav="shop">Shop</a>
+        <a href="#new" data-nav="new">New arrivals</a>
+        <a href="#best" data-nav="best">Best sellers</a>
+        <a href="#analytics" data-nav="analytics"><i data-icon="chart"></i>Analytics</a>
+      </nav>
+      <div class="tools">
+        <div class="searchBox"><i data-icon="search"></i><input type="search" id="search" autocomplete="off" aria-label="Search sneakers" placeholder="Search sneakers"></div>
+        <button class="icon mobile" data-act="search" aria-label="Search"><i data-icon="search"></i></button>
+        <button class="icon" data-act="saved" aria-label="Wishlist"><i data-icon="heart"></i><span id="savedCount" class="badge" hidden></span></button>
+        <button class="icon" data-act="bag" aria-label="Shopping bag"><i data-icon="bag"></i><span id="bagCount" class="badge" hidden></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div id="store">
+      <section id="hero" aria-label="Featured sneaker">
+        <picture>
+          <source media="(max-width:640px)" srcset="images/mobile.webp">
+          <img src="images/hero.webp" alt="A runner wearing the orange AeroFlow 01 against a bright blue sky" fetchpriority="high">
+        </picture>
+        <div class="wrap heroContent">
+          <div class="heroCopy">
+            <h1>FIND YOUR<br>PACE<span>.</span></h1>
+            <button class="solid heroBtn" data-act="running">Shop running</button>
+          </div>
+          <button class="spot" data-act="detail" data-id="0"><span class="circle"><i data-icon="plus"></i></span>AeroFlow 01</button>
+        </div>
+      </section>
+      <section class="wrap shop" id="shop" aria-labelledby="shopTitle">
+        <div class="collectionTop">
+          <h2 id="shopTitle">Shop sneakers</h2>
+          <div id="categories" aria-label="Sneaker categories" role="group"></div>
+          <div class="sortTools">
+            <button class="outline" data-act="filter" id="filterBtn"><i data-icon="filter"></i>Filters</button>
+            <label class="sortLabel"><span>Sort by</span><i data-icon="down"></i><select aria-label="Sort by" id="sort"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="name">Name, A to Z</option></select></label>
+          </div>
+        </div>
+        <div id="active" hidden></div>
+        <div id="grid"></div>
+        <div class="sr" id="announcement" aria-live="polite"></div>
+      </section>
+    </div>
+    <section id="dashboard" hidden></section>
+  </main>
+  <footer><div class="wrap bottom"><strong>PACE</strong><span>Demo store by Rajdeep Nayak</span><a href="#analytics">Sales analytics</a><button data-act="orders">My demo orders</button></div></footer>
+  <dialog id="panel" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Please enable JavaScript to browse sneakers or explore sales.</noscript>
+</body>
+</html>
