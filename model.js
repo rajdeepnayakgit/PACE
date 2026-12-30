@@ -21,6 +21,34 @@ const money=value=>'₹'+value.toLocaleString('en-IN',{maximumFractionDigits:2})
 const sum=(values,fn)=>values.reduce((total,row)=>total+fn(row),0);
 const amount=items=>sum(items,x=>x.qty*products[x.id].price);
 
+// Validate locally persisted demo state independently of the DOM. Drop malformed
+// records without losing valid history, and never trust arbitrary stored strings.
+function sanitizeState(data){
+  const saved=[],carts=[];
+  if(!data||typeof data!=='object')return {saved,carts};
+  const validId=id=>Number.isInteger(id)&&id>=0&&id<products.length;
+  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  if(Array.isArray(data.saved))saved.push(...new Set(data.saved.filter(validId)));
+  const ids=new Set();
+  if(Array.isArray(data.carts))for(const c of data.carts){
+    if(!c||typeof c!=='object'||c.source!=='Demo'||typeof c.id!=='string'||!/^P-[A-Z0-9]{1,64}$/.test(c.id)||ids.has(c.id)||!validDay(c.started))continue;
+    if(c.closed!==null&&c.closed!==undefined&&(!validDay(c.closed)||c.closed<c.started))continue;
+    if(!Array.isArray(c.items)||!c.items.length||c.items.length>products.length*sizes.length)continue;
+    const lines=[],keys=new Set();
+    let valid=true;
+    for(const x of c.items){
+      if(!x||typeof x!=='object'||!validId(x.id)||!sizes.includes(x.size)||!Number.isInteger(x.qty)||x.qty<1||x.qty>10){valid=false;break}
+      const key=x.id+':'+x.size;
+      if(keys.has(key)){valid=false;break}
+      keys.add(key);lines.push({id:x.id,size:x.size,qty:x.qty});
+    }
+    if(!valid)continue;
+    ids.add(c.id);
+    carts.push({id:c.id,source:'Demo',started:c.started,closed:c.closed||null,abandoned:!c.closed&&c.abandoned===true,items:lines});
+  }
+  return {saved,carts};
+}
+
 // The date seeds a reproducible set of fictional carts. Today is reserved for the visitor.
 function sampleCarts(today){
   const list=[];
@@ -91,4 +119,4 @@ function csvFor(data,kind){
   const rows=orders?data.orderLines:data.cartRows;
   return [header,...rows].map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
 }
-if(typeof module!=='undefined')module.exports={products,sampleCarts,analyze,csvFor,inIndia,offsetDate};
+if(typeof module!=='undefined')module.exports={sanitizeState,products,sampleCarts,analyze,csvFor,inIndia,offsetDate};

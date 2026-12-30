@@ -23,13 +23,7 @@ function notice(msg){
 const storageKey='pace-shopping-v1';
 let state={saved:[],carts:[]};
 try{
-  const data=JSON.parse(localStorage.getItem(storageKey));
-  if(data && Array.isArray(data.saved) && Array.isArray(data.carts)){
-    state.saved=data.saved.filter(i=>Number.isInteger(i)&&products[i]);
-    const day=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
-    state.carts=data.carts.filter(c=>c.source==='Demo' && /^P-[A-Z0-9]+$/.test(c.id) && day(c.started) && (!c.closed||day(c.closed)) &&
-      c.items.length && c.items.every(x=>Number.isInteger(x.id)&&products[x.id]&&sizes.includes(x.size)&&Number.isInteger(x.qty)&&x.qty>=1&&x.qty<=10));
-  }
+  state=sanitizeState(JSON.parse(localStorage.getItem(storageKey)));
 }catch{notice('Storage unavailable. Changes may last only for this visit.')}
 const sample=sampleCarts(inIndia());
 const cart=()=>state.carts.find(c=>!c.closed&&!c.abandoned);
@@ -131,7 +125,7 @@ function detail(id){
 }
 function add(){
   if(!chosen||!size)return;
-  if(!cart())state.carts.push({id:'P-'+Date.now().toString(36).toUpperCase(),started:inIndia(),closed:null,items:[],source:'Demo'});
+  if(!cart())state.carts.push({id:'P-'+(globalThis.crypto?.randomUUID?.().replaceAll('-','').toUpperCase()||Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2).toUpperCase()),started:inIndia(),closed:null,items:[],source:'Demo'});
   const current=bag().find(x=>x.id===chosen.id&&x.size===size);
   if(current?.qty>=10){$('#sizeNote').textContent='You already have 10 pairs in this size.';return;}
   if(current)current.qty++;else bag().push({id:chosen.id,size,qty:1});

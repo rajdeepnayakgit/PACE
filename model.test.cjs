@@ -30,3 +30,12 @@ for(const days of [7,30,90])for(const source of ['All','Sample','Demo'])for(cons
 for(const p of products)assert.ok(require('fs').existsSync(require('path').join(__dirname,p.image)));
 console.log('Passed: catalog, checkout totals, cohort conversion, all 36 filter combinations and CSV row counts.');
 
+
+const {sanitizeState}=require('./model.js');
+const restored=sanitizeState({saved:[0,null,1,0,999],carts:[null,{...one,id:'P-BAD',items:null},one,{...one,id:'P-BAD2',started:'2026-02-30'},{...one,id:'P-BAD3',items:[null]},{...one,id:'P-BAD4',closed:'2026-12-17'},{...one,id:'P-BAD5',items:[one.items[0],one.items[0]]},{...one,id:'P-HTML<script>'},one,open]});
+assert.deepEqual(restored.saved,[0,1]);
+assert.deepEqual(restored.carts.map(c=>c.id),['P-ABC','P-DEF']);
+assert.equal(analyze(restored.carts,today,7,'All','Demo').revenue,test.revenue);
+assert.deepEqual(sanitizeState({saved:[0],carts:null}),{saved:[0],carts:[]});
+assert.deepEqual(sanitizeState({carts:[one]}).carts[0].items,one.items);
+console.log('Passed: malformed local state, partial recovery, strict dates, duplicate carts/lines and stored markup rejection.');
